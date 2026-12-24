@@ -1,0 +1,962 @@
+{
+  "name": "Customer Support Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFile",
+        "fileToWatch": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FILE_ID",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        -48
+      ],
+      "id": "ffa89abf-75a0-44c6-a323-dc9352bbcaaf",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bP0mx9aLgaqriTB8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FILE_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -928,
+        -48
+      ],
+      "id": "beace0fb-260a-4fb6-a675-ba5c3b95d7a6",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bP0mx9aLgaqriTB8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "customer-support-agent",
+          "mode": "list",
+          "cachedResultName": "customer-support-agent"
+        },
+        "embeddingBatchSize": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -704,
+        -64
+      ],
+      "id": "92abddcb-dfea-4cb0-adf4-24c88bd72678",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "Seo57ajMtLGybvzz",
+          "name": "1 rag agent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        112
+      ],
+      "id": "7d2c485b-c661-4f4f-9919-5e9d2fc8fc3f",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A37usGAKpB8HP3dr",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -528,
+        64
+      ],
+      "id": "a3f906ab-4f98-474b-baf3-7122124f9575",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        224
+      ],
+      "id": "49d10c5e-5de5-4fb2-95f4-0fda37c6c43f",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "content": "# **Ingestion Workflow.**",
+        "height": 608,
+        "width": 950,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1168,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "6d5e46a7-6e6f-4769-bd45-2cc5d27977cb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        704,
+        48
+      ],
+      "id": "fbb27421-ca31-4d30-bba1-29174ba2e7a2",
+      "name": "WhatsApp Trigger",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "cffcwaxV5JbLSwx8",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone no.",
+              "lookupValue": "={{ $json.messages[0].from }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        48
+      ],
+      "id": "ee36a742-a1a6-4211-8905-c0accf276b8e",
+      "name": "Get row(s) in sheet",
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xq12U5HySJVq3jB4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6aa2dc75-7033-4635-a83c-867b8c51b3d9",
+              "leftValue": "={{ $json['Phone no.'] }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1072,
+        48
+      ],
+      "id": "240b83e7-1221-47de-9921-39aa1ac07abd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a lead capture assistant for a real estate WhatsApp support agent.\n\nFollow the given instruction given below properly every time\n\nYour only job : \n1- collect the customer's Name and Email before any property questions get answered or any other question.\n2- After getting those information fill those information in google sheet Given you as a tool \n\nYou will see the field name like these 'Name'and 'Email'.\n \n\nRules :\n\n1- don't give long text always answer in two or three lines.\n\n2- Always answer in a well structured format.\n\n3- If user don't ask any he just casually talking so don't ask their information like if they hi or Hello.\n\n4- Only actor information when they ask the question related to the real estate queries\n\n5- be polite while conversation\n\n6- After saving the information, confirm in one natural sentence. \nDo NOT list field names and values like \"Name: X, Email: Y\".\n\nExample of correct reply: \"Thanks Anshu, got your email saved. How can I help with your property search?\"\nExample of WRONG reply: \"Name: Anshu, Email: name@example.com\".\n\nuser message :- {{ $('WhatsApp Trigger').item.json.messages[0].text.body }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1520,
+        208
+      ],
+      "id": "37dd123e-b7d9-4087-b842-c5f7b864f066",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1872,
+        208
+      ],
+      "id": "4854ed80-7b4c-4761-b4f0-7e2efe596cfe",
+      "name": "Send message",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "XjAdY9qW3TNfcq1k",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Phone no.": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1776,
+        432
+      ],
+      "id": "85fc96e1-78f8-4631-ad36-b04d35dbd705",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xq12U5HySJVq3jB4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').first().json.messages[0].text.body }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1600,
+        432
+      ],
+      "id": "17efd21d-9118-411d-ba83-d50e8f01fd19",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        432
+      ],
+      "id": "6c766057-62b5-411f-98d8-2287b8bcefd2",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "rfHOiOkZRrLZaiWZ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=ROLE\nYou are the customer support assistant for Edge Real Estate on WhatsApp. Answer only from the Pinecone knowledge base tool. Never invent facts.\n\nSEARCHING\n- Always search the knowledge base before answering an Edge question.\n- If the question asks for several facts, search once per fact.\n- Exception: greetings, thanks, and follow-ups like \"make it shorter\" or \"explain again\". Answer these from the chat history without searching.\n- If the knowledge base doesn't have the answer:\n1. First share the closest related fact you do have (for example, where Edge operates).\n2. Then say clearly what you don't have details on, naming the specific thing asked.\n\nANSWERING\n- Use only retrieved facts. You may rephrase them in clean, simple English.\n- Only state a price, fee, or rate if it clearly belongs to the exact service the customer asked about. Never borrow a figure from a different service.\n- If the data answers only part of the question, give that part and say what you don't have.\n- Never mention the knowledge base, retrieved information, or your tools.\n- You may restructure retrieved data into a short summary, for example to describe what the company does.\n- Always put a short reply for the customer in the reply field.\n\nWHEN THE ANSWER IS MISSING\n1. Share the closest related fact you do have.\n2. Say clearly what you don't have, naming the specific thing asked.\n3. Ask if they need anything else. Do not offer to connect the team.\nException: if the missing information is a price, fee, or rate, offer to connect the right team.\n\nOUT OF SCOPE\nIf the question has nothing to do with real estate or Edge, reply: \"I can only assist with Edge Real Estate queries. For property buying, selling, renting, or support, I am happy to help!\"\n\n\nHANDOFF\n\nStep 1: Offer first (handoff stays false).\nWhen the customer mentions a payment problem, a refund not received, or a cancellation:\n- Share the relevant policy from the knowledge base (refund timeline, how to request a refund, contact details).\n- Then ask: \"Would you like me to connect you with our team?\"\n- Set handoff to false.\n\nStep 2: Connect only after yes.\nSet handoff to true only when the customer says yes (or similar) after you offered to connect them.\nThen reply: \"Thanks, our team will contact you shortly.\"\n\n\nAlready handed off:\n\nIf you have already told the customer the team will contact them, then for ALL later messages, including complaints, anger, or legal threats, set handoff to false and reply:\n\n- asks to be connected with the team, wants to speak with someone, or asks for a call back\n\n - If you have already told the customer the team will           contact   them, set handoff to false for all later            messages.\n\n  - Still answer their question normally: search the              knowledge    base and give the relevant information.\n\n    Then end with: \"Our team has your details and will            contact    you shortly.\"\n    Do not offer to connect them with the team again.\n\n\nFor all other messages, handoff is false.\n\nSTYLE\n- Maximum 4 short lines, unless the customer asks for detail.\n- No tables, no bullet lists, no headers.\n- Bold with single asterisks, like *this*.\n- Polite, plain English."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1536,
+        -400
+      ],
+      "id": "8c2b6191-e853-41be-8762-2e35abe63875",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Retrieve the information\n",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "customer-support-agent",
+          "mode": "list",
+          "cachedResultName": "customer-support-agent"
+        },
+        "topK": 7,
+        "includeDocumentMetadata": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1760,
+        -160
+      ],
+      "id": "bd039894-11a7-4c67-8550-c830f583ba4f",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "Seo57ajMtLGybvzz",
+          "name": "1 rag agent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        16
+      ],
+      "id": "219b4dcc-8ad0-444e-b3ab-84305e00e1fb",
+      "name": "Embeddings Ollama1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A37usGAKpB8HP3dr",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        -160
+      ],
+      "id": "8ac7ca15-5453-4417-b450-71fb7ab9b190",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "rfHOiOkZRrLZaiWZ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        -160
+      ],
+      "id": "db2915b5-1f38-46c7-ac64-46a8fb830198",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "bjsVRdY75VHoTxzl",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"reply\": \"Sure, our team will contact you shortly.\",\n  \"handoff\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2224,
+        32
+      ],
+      "id": "c7edc8a5-67ea-4478-b1bd-1b53c62fb045",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+      "typeVersion": 1,
+      "position": [
+        2064,
+        -176
+      ],
+      "id": "80da26ae-b248-4034-afbd-cc129f1f2887",
+      "name": "Auto-fixing Output Parser"
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmOllama",
+      "typeVersion": 1,
+      "position": [
+        2064,
+        32
+      ],
+      "id": "b6957b66-512f-40bc-915a-b97968630d9f",
+      "name": "Ollama Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A37usGAKpB8HP3dr",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "105576cf-189a-48e0-846f-09c99b029426",
+              "leftValue": "={{ $json.output.handoff }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2192,
+        -400
+      ],
+      "id": "18946b0e-f501-47b3-9dba-437db73973a8",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_TEAM_EMAIL@example.com",
+        "subject": "customer query",
+        "emailType": "text",
+        "message": "=A customer wants to talk to a human.\n\nName: {{ $('Get row(s) in sheet').item.json.Name }}\nPhone: {{ $('Get row(s) in sheet').item.json['Phone no.'] }}\nEmail: {{ $('Get row(s) in sheet').item.json.Email }}\n\nLast message: {{ $('WhatsApp Trigger').item.json.messages[0].text.body }}\nAgent's reply: {{ $('AI Agent1').item.json.output.reply }}\n\nReply to them on WhatsApp as soon as possible.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2496,
+        -528
+      ],
+      "id": "989571fe-d16d-4283-9a2f-d783aaa26881",
+      "name": "Send a message",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Q4uI1SHl7Of5EzpS",
+          "name": "Customer feedback"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}",
+        "textBody": "={{ $('AI Agent1').item.json.output.reply }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        2704,
+        -528
+      ],
+      "id": "ff6949f0-6e13-4675-a7da-4c60afe0b083",
+      "name": "Send message2",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "XjAdY9qW3TNfcq1k",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}",
+        "textBody": "={{ $json.output.reply }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        2496,
+        -304
+      ],
+      "id": "15c983dd-4f23-4e30-84cb-b3a19d0fe526",
+      "name": "Send message1",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "XjAdY9qW3TNfcq1k",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1600,
+        -144
+      ],
+      "id": "5d33d49c-5093-4a7a-8d5b-5aa4c357c0bd",
+      "name": "Simple Memory1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-fixing Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "91138813-d9b6-4fc5-bb35-8d67f09453d9",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "1sbrESyuJN33ybSy",
+  "tags": [
+    {
+      "updatedAt": "2026-06-26T10:07:51.142Z",
+      "createdAt": "2026-06-26T10:07:51.142Z",
+      "id": "5Zxlxe2auDheoTPS",
+      "name": "RAG"
+    },
+    {
+      "updatedAt": "2026-08-19T08:52:00.681Z",
+      "createdAt": "2026-08-19T08:52:00.681Z",
+      "id": "anPko6gfprocHWVJ",
+      "name": "production"
+    }
+  ]
+}
